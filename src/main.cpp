@@ -2,29 +2,12 @@
 #include <GLFW/glfw3.h>
 
 #include <iostream>
+#include <fstream>
+#include <sstream>
+#include <filesystem>
 
 const unsigned int SCR_WIDTH = 800;
 const unsigned int SCR_HEIGHT = 600;
-
-const char* vertexShaderSrc = R"(
-#version 330 core
-layout (location = 0) in vec3 aPos;
-layout (location = 1) in vec3 aColor;
-out vec3 vColor;
-void main() {
-    gl_Position = vec4(aPos, 1.0);
-    vColor = aColor;
-}
-)";
-
-const char* fragmentShaderSrc = R"(
-#version 330 core
-in vec3 vColor;
-out vec4 FragColor;
-void main() {
-    FragColor = vec4(vColor, 1.0);
-}
-)";
 
 void framebuffer_size_callback(GLFWwindow*, int width, int height) {
     glViewport(0, 0, width, height);
@@ -35,9 +18,23 @@ void processInput(GLFWwindow* window) {
         glfwSetWindowShouldClose(window, true);
 }
 
-unsigned int compileShader(GLenum type, const char* src) {
+std::string loadShaderSource(const char* filepath){
+    std::ifstream file(filepath);
+
+    if (!file.is_open()){
+        std::cout << "failed to open shader file: " << filepath << "\n";
+        return "";
+    }
+    std::stringstream buffer;
+    buffer << file.rdbuf();
+
+    return buffer.str();
+}
+
+unsigned int compileShader(GLenum type, const std::string& src) {
     unsigned int shader = glCreateShader(type);
-    glShaderSource(shader, 1, &src, nullptr);
+    const char* source = src.c_str();
+    glShaderSource(shader, 1, &source, nullptr);
     glCompileShader(shader);
 
     int ok;
@@ -51,6 +48,8 @@ unsigned int compileShader(GLenum type, const char* src) {
 }
 
 int main() {
+    std::cout << "working dir: " << std::filesystem::current_path() << "\n";
+
     if (!glfwInit()) {
         std::cerr << "Failed to init GLFW" << std::endl;
         return -1;
@@ -73,6 +72,9 @@ int main() {
         std::cerr << "Failed to init GLAD" << std::endl;
         return -1;
     }
+
+    std::string vertexShaderSrc = loadShaderSource(SHADER_DIR"vertex.glsl");
+    std::string fragmentShaderSrc = loadShaderSource(SHADER_DIR"fragment.glsl");
 
     // Шейдерная программа
     unsigned int vs = compileShader(GL_VERTEX_SHADER, vertexShaderSrc);
