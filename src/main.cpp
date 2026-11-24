@@ -5,6 +5,7 @@
 #include <fstream>
 #include <sstream>
 #include <filesystem>
+#include <cmath>
 
 const unsigned int SCR_WIDTH = 800;
 const unsigned int SCR_HEIGHT = 600;
@@ -124,6 +125,15 @@ int main() {
         glClear(GL_COLOR_BUFFER_BIT);
 
         glUseProgram(program);
+
+        float timeValue = glfwGetTime();
+        float greenValue = (sin(timeValue) + 1.0f) + 1.0f;
+        float redValue = (cos(timeValue) + 1.0f);
+        std::cout << greenValue << "\n";
+        int timeLocation = glGetUniformLocation(program, "time");
+        // glUniform4f(colorLocation, redValue, greenValue, 1.0f, 1.0f);
+        glUniform1f(timeLocation, timeValue);
+
         glBindVertexArray(VAO);
         glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
         
