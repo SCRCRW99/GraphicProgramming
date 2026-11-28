@@ -6,6 +6,5 @@ uniform float time;
 out vec4 FragColor;
 
 void main() {
-    FragColor = vec4(0.5 + 0.5 * sin(vColor * 3.0 + time), 1.0);
-
+    FragColor = vec4(mix(vColor, 1.0 - vColor, 0.5 + 0.5 * sin(time)), 1.0);
 }
